@@ -4141,7 +4141,7 @@ function telegramForwardOriginLabel(message: TelegramMessage): string | null {
   return null;
 }
 
-function isTrustedReferralPromoUrl(rawUrl: string, trustedDomains: string[]): boolean {
+function isTrustedScamDestination(rawUrl: string, trustedDomains: string[]): boolean {
   try {
     const url = new URL(rawUrl.replace(/[),.;!?]+$/, ""));
     const host = url.hostname.toLowerCase().replace(/^www\./, "");
@@ -4159,7 +4159,7 @@ function isReferralCashbackPromotion(message: TelegramMessage, trustedDomains: s
   if (!/(?:hoàn\s*(?:trả|tiền)|cash\s*back|cashback|rebate|commission|chiết\s*khấu|hoa\s*hồng)/i.test(text)) return false;
   if (!/\b\d{1,3}\s*%/.test(text)) return false;
   return extractUrls(message).some((rawUrl) => {
-    if (isTrustedReferralPromoUrl(rawUrl, trustedDomains)) return false;
+    if (isTrustedScamDestination(rawUrl, trustedDomains)) return false;
     try {
       const url = new URL(rawUrl.startsWith("www.") ? `https://${rawUrl}` : rawUrl);
       return [...url.searchParams.keys()].some((key) =>
@@ -4171,7 +4171,28 @@ function isReferralCashbackPromotion(message: TelegramMessage, trustedDomains: s
   });
 }
 
-export function detectTelegramScam(message: TelegramMessage, trustedDomains: string[] = []): TelegramScamDetection {
+function hasBinanceAirdropButtons(message: TelegramMessage, trustedDomains: string[]): boolean {
+  const links = (message.reply_markup?.inline_keyboard ?? []).flatMap((row) =>
+    row.flatMap((button) => {
+      const url = button.url || button.web_app?.url || button.login_url?.url;
+      return url ? [{ label: normalizeScamToken(button.text ?? ""), url }] : [];
+    })
+  );
+  const airdropButtons = links.filter(({ label }) => /\bbinance[\s:–-]+airdrop\b/.test(label));
+  const bonusButtons = links.filter(({ label }) =>
+    /\bclaim\s+(?:\$\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:usd|usdt))\s+bonus\b/.test(label)
+  );
+  if (!airdropButtons.length || !bonusButtons.length) return false;
+
+  const approvedDomains = [...trustedDomains, "binance.com"];
+  return [...airdropButtons, ...bonusButtons].some(({ url }) => !isTrustedScamDestination(url, approvedDomains));
+}
+
+export function detectTelegramScam(
+  message: TelegramMessage,
+  trustedDomains: string[] = [],
+  options: { detectBinanceAirdropButtons?: boolean } = {},
+): TelegramScamDetection {
   const inlineKeyboard = message.reply_markup?.inline_keyboard ?? [];
   const buttonTexts = inlineKeyboard.flatMap((row) => row.map((button) => button.text ?? "").filter(Boolean));
   const hasInlineKeyboard = inlineKeyboard.length > 0;
@@ -4198,6 +4219,8 @@ export function detectTelegramScam(message: TelegramMessage, trustedDomains: str
   const combined = parts.join("\n");
   const normalized = normalizeScamToken(combined);
   const referralCashbackPromo = isReferralCashbackPromotion(message, trustedDomains);
+  const binanceAirdropScam = options.detectBinanceAirdropButtons === true &&
+    hasBinanceAirdropButtons(message, trustedDomains);
   const matchedKeywords = TELEGRAM_QR_PHISHING_STRONG_KEYWORDS.filter((keyword) =>
     normalized.includes(normalizeScamToken(keyword))
   );
@@ -4240,6 +4263,18 @@ export function detectTelegramScam(message: TelegramMessage, trustedDomains: str
       if (normalized.includes(normalizeScamToken(keyword))) matchedKeywords.push(keyword);
     }
   }
+  if (binanceAirdropScam) {
+    return {
+      isScam: true,
+      severity: "high",
+      reason: "binance_airdrop_buttons",
+      matchedKeywords: ["binance_airdrop", "claim_cash_bonus"],
+      hasInlineKeyboard,
+      hasUrlButton,
+      forwardOrigin,
+    };
+  }
+
   const isScam = matchedKeywords.length > 0 || suspiciousButton || forwardedScam || cryptoMiningScam || referralCashbackPromo;
 
   const severity: TelegramScamDetection["severity"] =

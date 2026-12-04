@@ -2391,7 +2391,9 @@ async function handleTelegramScamDetection(params: {
 
   const urls = extractUrls(params.message);
   const trustedDomains = urls.length ? await activeDomains(params.adminClient) : [];
-  const detection = detectTelegramScam(params.message, trustedDomains);
+  const detection = detectTelegramScam(params.message, trustedDomains, {
+    detectBinanceAirdropButtons: chatId === -1003730971165,
+  });
   const riskAssessment = assessTelegramScamRisk({
     text: extractText(params.message),
     urls,
@@ -2483,7 +2485,7 @@ async function handleTelegramScamDetection(params: {
 
   if (deleteOutcome === "delete_failed") {
     await notifyModerationDeleteFailure(params.adminClient, chatId, messageId);
-  } else if (detection.reason !== "referral_cashback_promo") {
+  } else if (detection.reason !== "referral_cashback_promo" && detection.reason !== "binance_airdrop_buttons") {
     await sendScamWarningIfAllowed(params.adminClient, chatId, params.settings);
   }
   return true;

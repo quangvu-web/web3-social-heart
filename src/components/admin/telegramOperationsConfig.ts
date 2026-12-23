@@ -2,7 +2,7 @@ export type AdminTab =
   | "overview" | "users" | "security" | "members" | "financial" | "rewards" | "review"
   | "abuse" | "delete" | "blockchain" | "migration" | "live-recording" | "merge" | "antisybil"
   | "telegram" | "dm-bot" | "mutes" | "father" | "ai-triggers" | "allowlists" | "restream"
-  | "meditation" | "angel-persona" | "ai-conversations" | "angel-channels" | "angel-memory"
+  | "agent-center" | "meditation" | "angel-persona" | "ai-conversations" | "angel-channels" | "angel-memory"
   | "approved-replies" | "feedback" | "cloud-usage" | "prompt-versions" | "feature-flags" | "ai-ops";
 
 export interface AdminNavigationItem { value: AdminTab; label: string; }
@@ -20,6 +20,7 @@ export const adminNavigationGroups: AdminNavigationGroup[] = [
     { value: "feedback", label: "Góp ý người dùng" }, { value: "approved-replies", label: "Thư viện câu trả lời" },
   ] },
   { label: "Cài đặt", items: [
+    { value: "agent-center", label: "Angel AI Agent Center" },
     { value: "angel-persona", label: "AI & persona" }, { value: "security", label: "Bảo mật" },
   ] },
   { label: "Công cụ khác", items: [

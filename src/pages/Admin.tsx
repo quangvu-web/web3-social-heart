@@ -42,6 +42,7 @@ import AngelMemoryTab from "@/components/admin/AngelMemoryTab";
 import CloudUsageTab from "@/components/admin/CloudUsageTab";
 import AdminPromptVersionsTab from "@/components/admin/AdminPromptVersionsTab";
 import AdminFeatureFlagsTab from "@/components/admin/AdminFeatureFlagsTab";
+import AgentCenter from "@/modules/agents/AgentCenter";
 import AdminAiOpsTab from "@/components/admin/AdminAiOpsTab";
 import AdminMeditation from "@/pages/AdminMeditation";
 import {
@@ -85,6 +86,7 @@ const adminTabIcons = {
   "prompt-versions": FileClock,
   "feature-flags": Settings2,
   "ai-ops": Activity,
+  "agent-center": Sparkles,
 } satisfies Record<AdminTab, ComponentType<{ className?: string }>>;
 
 function AdminNavigation({ activeTab, onSelect }: { activeTab: AdminTab; onSelect: (tab: AdminTab) => void }) {
@@ -444,6 +446,10 @@ const Admin = () => {
 
           <TabsContent value="feature-flags">
             <AdminFeatureFlagsTab />
+          </TabsContent>
+
+          <TabsContent value="agent-center">
+            <AgentCenter />
           </TabsContent>
 
           <TabsContent value="ai-ops">

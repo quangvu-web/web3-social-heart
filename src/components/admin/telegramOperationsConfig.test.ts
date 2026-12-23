@@ -4,8 +4,9 @@ import { adminNavigationGroups, buildAdminTabSearch, resolveAdminTab } from "./t
 describe("Telegram Operations navigation", () => {
   it("maps every existing admin screen exactly once", () => {
     const values = adminNavigationGroups.flatMap((group) => group.items.map((item) => item.value));
-    expect(values).toHaveLength(32);
-    expect(new Set(values).size).toBe(32);
+    expect(values).toHaveLength(33);
+    expect(new Set(values).size).toBe(33);
+    expect(values).toContain("agent-center");
     expect(values).toContain("cloud-usage");
     expect(values).toContain("prompt-versions");
     expect(values).toContain("feature-flags");

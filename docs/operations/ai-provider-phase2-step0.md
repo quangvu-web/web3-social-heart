@@ -4,7 +4,7 @@
 
 Ngày 27/10/2026, Malaysia Time (UTC+8). Base `d5adc5d`, khớp `origin/main` sau fetch. Branch `feature/ai-provider-phase2`.
 
-**Chưa triển khai Giai đoạn 2.** Có khác biệt giữa tiền đề yêu cầu và đường chat thực tế cần chủ dự án quyết định. Chỉ bổ sung báo cáo và bằng chứng; không đổi code sản phẩm, bảng map, UI, schema, secret hay cờ production.
+**Chưa triển khai Giai đoạn 2.** Có khác biệt giữa tiền đề yêu cầu và đường chat thực tế cần chủ dự án quyết định. Chỉ bổ sung báo cáo và bằng chứng; không đổi code sản phẩm, bảng map, UI, schema, secret hay cờ production..
 
 ## Label và model thực tế
 

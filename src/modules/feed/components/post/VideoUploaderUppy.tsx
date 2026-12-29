@@ -161,7 +161,7 @@ export const VideoUploaderUppy = ({
         }));
 
         isUploadingRef.current = false;
-        toast.success('Video �? t?i l�n th�nh c�ng!');
+        toast.success('Video đã tải lên thành công!');
 
         // TODO: Upload thumbnail to R2 if needed (currently using local thumbnail only).
         onUploadComplete({
@@ -175,7 +175,7 @@ export const VideoUploaderUppy = ({
         uploadStartedRef.current = false;
         currentFileRef.current = null;
 
-        const errorMessage = error instanceof Error ? error.message : 'L?i kh�ng x�c �?nh';
+        const errorMessage = error instanceof Error ? error.message : 'Lỗi không xác định';
         setUploadState((prev) => ({
           ...prev,
           status: 'error',
@@ -183,7 +183,7 @@ export const VideoUploaderUppy = ({
         }));
 
         onUploadError?.(error instanceof Error ? error : new Error(errorMessage));
-        toast.error(`L?i: ${errorMessage}`);
+        toast.error(`Lỗi: ${errorMessage}`);
       }
     };
 
@@ -256,7 +256,7 @@ export const VideoUploaderUppy = ({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Video className="w-5 h-5 text-primary" />
-          <span className="font-medium text-sm">T?i video l�n</span>
+          <span className="font-medium text-sm">Tải video lên</span>
         </div>
 
         {uploadState.status !== 'ready' && (
@@ -275,7 +275,7 @@ export const VideoUploaderUppy = ({
       {uploadState.status === 'preparing' && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
-          <span>�ang chu?n b?...</span>
+          <span>Đang chuẩn bị...</span>
         </div>
       )}
 
@@ -290,15 +290,15 @@ export const VideoUploaderUppy = ({
           </div>
           <div className="flex justify-between text-xs text-muted-foreground">
             {uploadState.uploadSpeed > 0 && (
-              <span>T?c �?: {formatSpeed(uploadState.uploadSpeed)}</span>
+              <span>Tốc độ: {formatSpeed(uploadState.uploadSpeed)}</span>
             )}
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3" />
-              C?n l?i: {getETA()}
+              Còn lại: {getETA()}
             </span>
           </div>
           <div className="p-2 bg-amber-500/10 border border-amber-500/20 rounded text-xs text-amber-600 dark:text-amber-400">
-            ?? Vui l?ng kh�ng ��ng tr?nh duy?t khi �ang t?i l�n!
+            ⚠️ Vui lòng không đóng trình duyệt khi đang tải lên!
           </div>
         </div>
       )}
@@ -324,7 +324,7 @@ export const VideoUploaderUppy = ({
           <div className="flex items-center justify-between text-xs">
             <span className="text-green-600 dark:text-green-400 flex items-center gap-1">
               <CheckCircle className="w-3 h-3" />
-              Video �? s?n s�ng
+              Video đã sẵn sàng
             </span>
             <Button
               variant="ghost"
@@ -332,7 +332,7 @@ export const VideoUploaderUppy = ({
               onClick={handleCancel}
               className="h-6 text-xs text-muted-foreground hover:text-destructive"
             >
-              X�a
+              Xóa
             </Button>
           </div>
         </div>
@@ -342,7 +342,7 @@ export const VideoUploaderUppy = ({
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-sm text-destructive">
             <AlertCircle className="w-4 h-4" />
-            <span>{uploadState.error || '�? x?y ra l?i'}</span>
+            <span>{uploadState.error || 'Đã xảy ra lỗi'}</span>
           </div>
           <div className="flex gap-2">
             <Button
@@ -352,14 +352,14 @@ export const VideoUploaderUppy = ({
               className="gap-1"
             >
               <RefreshCw className="w-3 h-3" />
-              Th? l?i
+              Thử lại
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancel}
             >
-              H?y
+              Hủy
             </Button>
           </div>
         </div>

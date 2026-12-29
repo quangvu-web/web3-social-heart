@@ -92,7 +92,7 @@ export function WalletLinkPanel() {
                 <p className="font-mono text-sm truncate">{wallet.address}</p>
                 <p className="text-xs text-muted-foreground">
                   {wallet.chain_id ? `Chain ${wallet.chain_id}` : "No chain"}
-                  {wallet.is_primary ? " • Primary" : ""}
+                  {wallet.is_primary ? " â€¢ Primary" : ""}
                 </p>
               </div>
               <div className="flex gap-2">
